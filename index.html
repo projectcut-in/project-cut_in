@@ -814,9 +814,6 @@ const noticeWrapper = document.getElementById('notice-banner-wrapper');
 const noticeContentArea = document.getElementById('notice-content-area');
 const closeNoticeBtn = document.getElementById('close-notice-btn');
 
-// ローカルストレージでユーザーが閉じているか確認
-const isNoticeClosed = localStorage.getItem('cutin_notice_closed');
-
 if (!isNoticeClosed) {
     fetch('notice.txt')
     .then(response => {
