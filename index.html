@@ -108,14 +108,8 @@
 
 /* スクロール出現アニメーション（スタイリッシュ・リファイン版） */
         .reveal-up {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
-        }
-        .reveal-up.active {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(30px);
         }
         /* カスタムスクロールバー */
         ::-webkit-scrollbar {
