@@ -106,17 +106,17 @@
             left: -10%;
         }
 
-        /* スクロール出現アニメーション */
+/* スクロール出現アニメーション（スタイリッシュ・リファイン版） */
         .reveal-up {
             opacity: 0;
-            transform: translateY(20px);
-            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+            transform: translateY(30px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
         }
         .reveal-up.active {
             opacity: 1;
             transform: translateY(0);
         }
-
         /* カスタムスクロールバー */
         ::-webkit-scrollbar {
             width: 6px;
@@ -152,7 +152,7 @@
 .animate-marquee:hover {
     animation-play-state: paused;
 }
-    </style>
+</style>
 </head>
 <body class="bg-surface-white text-ink-900 font-sans antialiased selection:bg-brand selection:text-white">
 
@@ -226,6 +226,11 @@
                 </div>
             </div>
         </div>
+        
+        <!-- 右側の閉じるボタン -->
+        <button id="close-notice-btn" class="text-white/80 hover:text-white shrink-0 p-1 focus:outline-none" aria-label="お知らせを閉じる">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
     </div>
 </div>
 
@@ -814,6 +819,13 @@ const noticeWrapper = document.getElementById('notice-banner-wrapper');
 const noticeContentArea = document.getElementById('notice-content-area');
 const closeNoticeBtn = document.getElementById('close-notice-btn');
 
+// ★ここで変数を定義していなかったためエラーになっていました
+const isNoticeClosed = localStorage.getItem('cutin_notice_closed');
+
+if (!isNoticeClosed) {
+    fetch('notice.txt')
+...
+
 if (!isNoticeClosed) {
     fetch('notice.txt')
     .then(response => {
@@ -851,16 +863,29 @@ if (closeNoticeBtn) {
                 link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
             });
 
-            // 3. スクロール出現アニメーション
+// 3. スクロール出現アニメーション（確実な表示を保証する改良版）
             const revealElements = document.querySelectorAll('.reveal-up');
-            const revealObserver = new IntersectionObserver((entries) => {
+            const revealObserver = new IntersectionObserver((entries, observer) => {
                 entries.forEach(entry => {
                     if (entry.isIntersecting) {
                         entry.target.classList.add('active');
+                        observer.unobserve(entry.target); // 一度表示されたら監視を終了
                     }
                 });
-            }, { threshold: 0.1 });
-            revealElements.forEach(el => revealObserver.observe(el));
+            }, { 
+                threshold: 0.05, // 少しでも画面に入ったら反応
+                rootMargin: '0px 0px -40px 0px' // 画面下部手前でスムーズに発火
+            });
+
+            revealElements.forEach(el => {
+                // ページ読み込み時に既に画面内にある要素は最初から表示させる
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight) {
+                    el.classList.add('active');
+                } else {
+                    revealObserver.observe(el);
+                }
+            });
 
             // 4. NEWSセクション（共通の news.txt から最新4件のみ取得して表示）
 const newsListEl = document.getElementById('news-list');
