@@ -818,10 +818,6 @@ const isNoticeClosed = localStorage.getItem('cutin_notice_closed');
 
 if (!isNoticeClosed) {
     fetch('notice.txt')
-...
-
-if (!isNoticeClosed) {
-    fetch('notice.txt')
     .then(response => {
         if (!response.ok) throw new Error('Not found');
         return response.text();
